@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ashworth Hall</title>
+<meta name="claude:search" content="A browser murder mystery set in a snowbound English country house in December 1912. The player is a police inspector who searches nine illustrated rooms, questions eight suspects, solves thirty-five puzzles across ten chapters, and finally names the murderer, the method and the motive. Drawn in a period style with original music and sound effects. Similar in feeling to An Inspector Calls or a Cluedo-style whodunnit, and playable in about an hour and a half.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700;900&family=Inter:wght@400;500;600&family=Federo&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#190a14; --bg2:#23101c; --ink:#f6e8e4; --dim:#c3a8ad;
+  --brass:#d8ae62; --blood:#a02a48; --deep:#6a1730; --snow:#dceaf2;
+  --panel:#2a1220; --line:#4a2232;
+}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;
+  background-image:radial-gradient(900px 600px at 70% -10%,#45182c 0%,transparent 60%)}
+h1,h2,h3,h4{font-family:"Playfair Display",Georgia,serif;line-height:1.05;margin:0 0 .4em;font-weight:700}
+h1{font-size:clamp(34px,7vw,64px)}
+h2{font-size:clamp(26px,4.4vw,40px)}
+h3{font-size:19px;letter-spacing:.01em}
+h4{font-size:17px;margin-top:1.2em}
+p{margin:0 0 .85em}
+.screen[hidden]{display:none}
+.band{padding:clamp(20px,3.5vw,44px) max(4vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+input{font:16px/1.4 Inter,sans-serif}
+.scroll{overflow-x:auto}
+.tip{color:var(--dim);font-size:15px}
+.prose{font-size:17px;max-width:66ch}
+.prose p{margin-bottom:.9em}
+
+/* ---------- buttons ---------- */
+.go,.sm,.mv{background:var(--deep);border:1px solid var(--brass);border-radius:4px;
+  padding:13px 20px;min-height:46px;font-weight:600;letter-spacing:.02em;
+  box-shadow:inset 0 1px 0 #ffffff22;transition:background .15s,transform .05s}
+.go:hover,.sm:hover{background:var(--blood)}
+.go:active,.sm:active{transform:translateY(1px)}
+.go{font-size:17px;background:var(--blood)}
+.go.big{font-size:19px;padding:16px 28px;width:100%}
+.sm{padding:10px 15px;font-size:15px;min-height:44px}
+.mv{padding:6px 11px;min-height:40px;min-width:44px;font-size:15px}
+button:disabled{opacity:.35;cursor:default}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+
+/* ---------- title ---------- */
+#sc-title{position:relative;min-height:100%;display:flex;flex-direction:column}
+#cover{position:absolute;inset:0;z-index:0}
+#cover svg{width:100%;height:100%;display:block}
+.coverink{position:relative;z-index:1;margin-top:auto;
+  background:linear-gradient(to top,#190a14 22%,#190a14d9 48%,#190a1455 70%,transparent);
+  padding:clamp(30px,6vw,64px) max(5vw,18px) clamp(20px,3vw,36px)}
+.coverink h1{margin:0;text-shadow:0 3px 24px #190a14}
+.sub{font-family:"Playfair Display",serif;font-size:clamp(16px,2.4vw,22px);color:var(--brass);
+  letter-spacing:.06em;margin:.3em 0 .9em}
+.hook{max-width:56ch;font-size:17px;color:var(--ink)}
+.diffs{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));margin-top:20px;max-width:900px}
+.diff{text-align:left;background:#2a1220cc;border:1px solid var(--line);border-radius:6px;padding:16px 18px;
+  backdrop-filter:blur(3px);transition:border-color .15s,background .15s}
+.diff:hover{border-color:var(--brass);background:#3a192acc}
+.diff b{display:block;font-family:"Playfair Display",serif;font-size:22px;color:var(--brass);margin-bottom:4px}
+.dnote{display:block;font-size:14px;color:var(--dim);line-height:1.5}
+.resume{margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#resumetext{font-size:15px;color:var(--brass)}
+.credit{font-size:13px;color:var(--dim);margin-top:18px}
+.snd{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;font-size:15px}
+.snd label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.snd input{width:20px;height:20px;accent-color:var(--brass)}
+
+/* ---------- chapter brief ---------- */
+.briefcard{max-width:760px;margin:6vh auto;background:var(--panel);border:1px solid var(--line);
+  border-top:4px solid var(--brass);border-radius:6px;padding:clamp(22px,4vw,40px)}
+.chno{font-family:Federo,"Playfair Display",serif;letter-spacing:.22em;text-transform:uppercase;
+  font-size:13px;color:var(--brass)}
+.briefcard h2{margin:.25em 0 .1em}
+.where{color:var(--snow);font-size:15px;margin-bottom:1.2em;letter-spacing:.04em}
+#brief-text{font-size:18px;line-height:1.65}
+.stars .st,#brief-stars .st{color:var(--brass);letter-spacing:.14em;margin-right:10px;font-size:15px}
+#brief-count{font-size:14px;color:var(--dim);margin:.6em 0 1.4em}
+
+/* ---------- room ---------- */
+#hud{position:sticky;top:0;z-index:20;display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+  background:#190a14f2;border-bottom:1px solid var(--line);padding:8px max(4vw,14px);backdrop-filter:blur(6px)}
+#hud .grow{flex:1 1 140px;min-width:0}
+#room-ch{font-size:13px;color:var(--brass);letter-spacing:.1em;text-transform:uppercase}
+#room-name{font-family:"Playfair Display",serif;font-size:20px}
+.stat{font-size:13px;color:var(--dim);white-space:nowrap}
+.stat b{color:var(--brass);font-size:16px}
+.scene{width:100%;display:block;border-bottom:1px solid var(--line)}
+#room-art{background:#0d0410}
+#room-desc{max-width:72ch;font-size:17px;margin:18px auto 0;padding:0 max(4vw,16px);color:var(--ink)}
+#tasks{display:grid;gap:16px;max-width:1180px;margin:20px auto 60px;padding:0 max(4vw,16px)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px 18px}
+.panel h3{color:var(--brass)}
+.adv{text-align:center;border-color:var(--brass)}
+.ready{color:var(--snow);font-size:17px}
+
+.cluelist{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));margin-bottom:14px}
+.cluecard{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;
+  background:#1d0c17;border:1px solid var(--line);border-radius:5px;padding:12px 8px;font-size:14px;line-height:1.35;
+  min-height:120px;justify-content:center;transition:border-color .15s,background .15s}
+.cluecard:hover{border-color:var(--brass);background:#2e1222}
+.cluecard.key{border-color:#b9823c;box-shadow:inset 0 0 0 1px #d8ae6233}
+.cluecard.blank{opacity:.45;cursor:default;border-style:dashed}
+.cluecard.blank:hover{border-color:var(--line);background:#1d0c17}
+.icon{width:54px;height:54px;flex:none}
+.qm{font-family:"Playfair Display",serif;font-size:34px;color:var(--dim);line-height:54px;height:54px}
+
+.task{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;width:100%;text-align:left;
+  background:#1d0c17;border:1px solid var(--line);border-radius:5px;padding:14px;margin-bottom:8px;min-height:56px}
+.task:hover{border-color:var(--brass);background:#2e1222}
+.task.done{opacity:.62}
+.tname{font-family:"Playfair Display",serif;font-size:17px}
+.tstars{color:var(--brass);letter-spacing:.1em;font-size:14px}
+.tstate{font-size:13px;color:var(--dim);white-space:nowrap}
+
+.faces{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,120px),1fr))}
+.faces.wide{grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr))}
+.face{background:#1d0c17;border:1px solid var(--line);border-radius:5px;padding:8px;text-align:center;
+  display:flex;flex-direction:column;gap:3px}
+.face:hover{border-color:var(--brass)}
+.face.hot{border-color:var(--blood);box-shadow:0 0 0 1px var(--blood) inset}
+.portrait{width:100%;height:auto;aspect-ratio:300/340;border-radius:3px;display:block;background:#2a1220;flex:none}
+.portrait.big{max-width:220px;margin:0 auto 10px}
+.fname{font-family:"Playfair Display",serif;font-size:15px;margin-top:4px}
+.frole{font-size:12px;color:var(--dim);line-height:1.3}
+
+/* ---------- modal ---------- */
+#modal{position:fixed;inset:0;z-index:60;background:#0b0309d9;display:grid;place-items:center;
+  padding:max(2vh,10px) max(3vw,10px);backdrop-filter:blur(3px)}
+#modal[hidden]{display:none}
+#modal-card{background:var(--panel);border:1px solid var(--brass);border-radius:6px;
+  width:min(820px,100%);max-height:92vh;display:flex;flex-direction:column;overflow:auto}
+#modal-head{display:flex;gap:10px;align-items:flex-start;padding:16px 18px 6px;position:sticky;top:0;
+  background:var(--panel);border-bottom:1px solid var(--line);z-index:2}
+#modal-title{flex:1;font-family:"Playfair Display",serif;font-size:21px;line-height:1.2}
+#modal-close{font-size:24px;line-height:1;padding:4px 12px;min-height:44px;min-width:44px;color:var(--brass)}
+#modal-body{padding:16px 18px;overflow-wrap:anywhere}
+#modal-foot{display:flex;gap:8px;flex-wrap:wrap;padding:12px 18px 16px;border-top:1px solid var(--line);
+  position:sticky;bottom:0;background:var(--panel)}
+.cluebig{text-align:center;margin-bottom:12px}
+.cluebig .icon{width:120px;height:120px}
+.keynote{color:var(--brass);font-size:15px;border-left:3px solid var(--brass);padding-left:12px}
+
+/* ---------- interview ---------- */
+.intvhead{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px}
+.intvhead .portrait{width:120px;flex:none}
+.role{color:var(--brass);font-size:14px;letter-spacing:.04em;margin:0 0 .5em}
+.qlog{margin-bottom:14px}
+.q{font-family:"Playfair Display",serif;font-size:17px;color:var(--snow);margin:1.1em 0 .3em}
+.a{font-size:16.5px;line-height:1.65;border-left:3px solid var(--line);padding-left:14px;margin-bottom:.4em}
+.qlist{display:grid;gap:8px}
+.qbtn{text-align:left;background:#1d0c17;border:1px solid var(--line);border-radius:5px;padding:13px 15px;
+  font-size:16px;min-height:48px}
+.qbtn:hover{border-color:var(--brass);background:#2e1222}
+.qbtn.chal{border-color:var(--blood)}
+.qbtn em{display:block;font-size:13px;color:var(--blood);font-style:normal;letter-spacing:.06em;
+  text-transform:uppercase;margin-top:3px}
+
+/* ---------- puzzle furniture ---------- */
+.stage{margin:14px 0}
+.msg{min-height:1.6em;font-size:16px;color:var(--brass)}
+.msg.bad{color:#ff8a9c}
+.clues{margin:0 0 14px;padding-left:20px}
+.clues li{margin-bottom:.4em;font-size:16px}
+
+.spotsvg{width:100%;height:auto;background:#120610;border:1px solid var(--line);border-radius:5px}
+.hot{fill:#ffffff00;stroke:#d8ae6244;stroke-width:2;cursor:pointer}
+.hot:hover{fill:#d8ae6222;stroke:var(--brass)}
+.hot.got{fill:#3f7d5655;stroke:#6fd79a;stroke-width:4}
+
+.lgrid{border-collapse:separate;border-spacing:2px;margin:0 auto 10px}
+.lgrid th{font-size:13px;font-weight:600;color:var(--dim);padding:4px;vertical-align:bottom;text-align:center}
+.cnum{display:inline-block;width:26px;height:26px;line-height:25px;border-radius:50%;
+  background:#43202f;border:1px solid var(--line);color:var(--brass);font-size:13px;text-align:center}
+.clab{display:block;max-width:96px;margin:5px auto 0;font-weight:500;line-height:1.3;hyphens:none}
+.lgrid .rowlab{text-align:right;color:var(--ink);font-size:14px;width:140px;padding-right:10px;
+  font-weight:500;line-height:1.3;position:sticky;left:0;background:var(--panel);z-index:1}
+.lgrid td{padding:0}
+.glegend{display:none;margin:0 0 14px;padding-left:24px;font-size:14px;color:var(--dim)}
+.glegend li{margin-bottom:3px}
+.cell{width:48px;height:48px;border:1px solid var(--line);background:#1d0c17;border-radius:4px;
+  font-size:22px;line-height:1}
+.cell:hover{border-color:var(--brass)}
+.cell.yes{background:#1f5a3a;border-color:#6fd79a;color:#d6ffe6}
+.cell.no{background:#4a1220;border-color:#ff8a9c;color:#ffd8de}
+
+.clockwrap{display:grid;place-items:center}
+.clockface svg{width:min(260px,70vw);height:auto}
+.bigread{text-align:center;font-family:"Playfair Display",serif;font-size:30px;color:var(--brass);margin:.2em 0}
+
+.orderlist{list-style:decimal;padding-left:28px;margin:0 0 12px}
+.orderlist li{margin-bottom:8px}
+.orderlist li{display:list-item}
+.otext{display:inline-block;max-width:calc(100% - 110px);vertical-align:middle;font-size:16px}
+.octl{float:right;display:flex;gap:4px}
+
+.matchwrap{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mcol{display:grid;gap:8px;align-content:start}
+.mitem{display:flex;gap:8px;align-items:flex-start;text-align:left;background:#1d0c17;
+  border:1px solid var(--line);border-radius:5px;padding:11px 12px;font-size:15px;min-height:52px}
+.mitem:hover{border-color:var(--brass)}
+.mitem.sel{border-color:var(--brass);background:#43202f}
+.mitem.paired{border-color:#6fd79a}
+.mnum{flex:none;width:22px;height:22px;border-radius:50%;background:#6fd79a33;color:#9fe9bd;
+  font-size:13px;line-height:22px;text-align:center}
+
+.codebox{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.codecell{width:54px;height:62px;text-align:center;font-size:26px;font-family:"Playfair Display",serif;
+  background:#120610;color:var(--brass);border:1px solid var(--brass);border-radius:4px}
+.codetext{width:min(420px,100%);padding:14px;font-size:18px;background:#120610;color:var(--brass);
+  border:1px solid var(--brass);border-radius:4px;text-align:center}
+.ciphertext{font-family:Federo,monospace;font-size:clamp(20px,5vw,30px);letter-spacing:.18em;
+  text-align:center;color:var(--snow);background:#120610;border:1px solid var(--line);
+  border-radius:5px;padding:16px 10px;overflow-wrap:anywhere}
+.plainline{font-family:Federo,monospace;font-size:clamp(19px,4.6vw,28px);letter-spacing:.18em;
+  text-align:center;color:var(--brass);min-height:1.4em;overflow-wrap:anywhere}
+
+.jugs{display:flex;gap:24px;justify-content:center;margin:10px 0}
+.jug{text-align:center}
+.jglass{width:84px;height:150px;border:3px solid var(--brass);border-top:0;border-radius:0 0 10px 10px;
+  position:relative;display:flex;align-items:flex-end;background:#120610;overflow:hidden}
+.jfill{width:100%;background:linear-gradient(to top,#6a1730,#a02a48);transition:height .25s}
+.jnum{position:absolute;inset:0;display:grid;place-items:center;font-family:"Playfair Display",serif;
+  font-size:30px;color:var(--ink);text-shadow:0 1px 6px #000}
+.jcap{font-size:14px;color:var(--dim);margin-top:6px}
+
+.balance svg{width:min(420px,100%);height:auto}
+.packets{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));margin:12px 0}
+.packet{background:#1d0c17;border:1px solid var(--line);border-radius:5px;padding:10px 4px;min-height:60px;
+  display:flex;flex-direction:column;gap:2px;font-family:"Playfair Display",serif;font-size:18px}
+.packet em{font-style:normal;font-size:12px;color:var(--dim);font-family:Inter,sans-serif}
+.packet.on{border-color:var(--brass);background:#43202f}
+
+.maze{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:3px;max-width:430px;margin:0 auto}
+.mcell{aspect-ratio:1;background:#2a2330;border:1px solid #3a3140;border-radius:3px;font-size:15px;
+  color:var(--brass);min-height:0;padding:0}
+.mcell:hover:not(.wall){background:#43384c}
+.mcell.wall{background:#140d18;border-color:#140d18;cursor:default}
+.mcell.trail{background:#4a3524}
+.mcell.here{background:var(--brass);color:#190a14}
+.mcell.lamp{background:#6a5220;color:#ffe3a6}
+
+/* ---------- accuse & end ---------- */
+.optlist{display:grid;gap:8px}
+.opt{text-align:left;background:#1d0c17;border:1px solid var(--line);border-radius:5px;padding:14px 16px;
+  font-size:16px;min-height:50px}
+.opt:hover{border-color:var(--brass)}
+.opt.chosen,.face.chosen{border-color:var(--brass);background:#43202f;box-shadow:0 0 0 1px var(--brass) inset}
+#accuse-go{margin-top:8px}
+#end-art{max-width:260px;margin:0 auto 18px}
+#end-stats{font-size:14px;color:var(--brass);border-top:1px solid var(--line);padding-top:14px;margin-top:20px}
+.endwrap{max-width:720px;margin:4vh auto;background:var(--panel);border:1px solid var(--line);
+  border-top:4px solid var(--brass);border-radius:6px;padding:clamp(22px,4vw,40px)}
+.nbitem{border-bottom:1px solid var(--line);padding:8px 0}
+.nbitem summary{cursor:pointer;font-family:"Playfair Display",serif;font-size:16px;padding:6px 0;min-height:40px}
+.nbitem .prose{font-size:16px;color:var(--dim);padding-left:12px}
+
+/* ---------- motion & small screens ---------- */
+.flick{animation:fl 3.4s infinite ease-in-out}
+@keyframes fl{0%,100%{opacity:.86}40%{opacity:1}70%{opacity:.78}}
+.flame{animation:fm 1.5s infinite ease-in-out;transform-origin:50% 100%}
+@keyframes fm{0%,100%{transform:scaleY(1) skewX(0)}30%{transform:scaleY(1.13) skewX(-5deg)}60%{transform:scaleY(.93) skewX(4deg)}}
+.flake{animation:fa 7s infinite linear}
+@keyframes fa{0%{transform:translateY(-14px);opacity:0}15%{opacity:.95}100%{transform:translateY(130px);opacity:0}}
+.breathe{animation:br 5.5s infinite ease-in-out;transform-origin:50% 100%}
+@keyframes br{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.008)}}
+.swing{animation:sw 1.1s infinite ease-in-out;transform-origin:50% 0}
+@keyframes sw{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+.steam{animation:stm 3.4s infinite ease-in-out}
+@keyframes stm{0%,100%{opacity:.25}50%{opacity:.7}}
+.drip{animation:stm 2.2s infinite ease-in-out}
+.lids{animation:bl 6.4s infinite}
+@keyframes bl{0%,95.5%,100%{transform:scaleY(0)}97%{transform:scaleY(1)}}
+.lids{transform-origin:50% 143px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+@media(max-width:620px){
+  .matchwrap{grid-template-columns:1fr}
+  .task{grid-template-columns:1fr auto}
+  .tstate{grid-column:1/-1}
+  .cell{width:36px;height:36px;font-size:17px}
+  .lgrid .rowlab{font-size:12.5px;width:106px;padding-right:6px}
+  .lgrid th{padding:2px}
+  .clab{display:none}
+  .glegend{display:block}
+  .cnum{width:24px;height:24px;line-height:23px;font-size:12.5px}
+  .intvhead{flex-direction:column}
+  .intvhead .portrait{width:96px}
+  .otext{max-width:calc(100% - 100px)}
+}
+</style>
+</head>
+<body>
+<div id="defs"></div>
+
+<!-- ============ TITLE ============ -->
+<main class="screen" id="sc-title">
+  <div id="cover"></div>
+  <div class="coverink">
+    <div class="wrap">
+      <p class="chno">Friday the 13th of December, 1912</p>
+      <h1>Ashworth Hall</h1>
+      <p class="sub">A murder, a blizzard, and a clock that is lying</p>
+      <p class="hook">Sir Edmund Ashworth drank his own health at the head of his own table and was dead in eight minutes. The Kirkby road is under four feet of snow and will not open before noon. Eight people are in the house with you, two of them are hiding crimes of their own, and not one of them killed him.<br><br>Ten chapters. Thirty-six puzzles. One night.</p>
+      <div class="diffs">
+        <button class="diff" data-diff="easy" type="button"><b>Easy</b><span class="dnote"></span></button>
+        <button class="diff" data-diff="medium" type="button"><b>Medium</b><span class="dnote"></span></button>
+        <button class="diff" data-diff="hard" type="button"><b>Hard</b><span class="dnote"></span></button>
+      </div>
+      <div class="resume" id="resume" hidden>
+        <button class="sm" id="resume-go" type="button">Go back to your night</button>
+        <span id="resumetext"></span>
+      </div>
+      <div class="snd">
+        <label><input type="checkbox" id="sfx" checked> Sound effects</label>
+        <label><input type="checkbox" id="mus" checked> Music</label>
+      </div>
+      <p class="credit">The story, the people and the mill are invented. Best with the sound on.</p>
+    </div>
+  </div>
+</main>
+
+<!-- ============ CHAPTER BRIEF ============ -->
+<main class="screen band" id="sc-brief" hidden>
+  <div class="briefcard">
+    <p class="chno" id="brief-n"></p>
+    <h2 id="brief-title"></h2>
+    <p class="where" id="brief-room"></p>
+    <p id="brief-text"></p>
+    <p id="brief-stars"></p>
+    <p id="brief-count"></p>
+    <button class="go big" id="brief-go" type="button">Go in</button>
+  </div>
+</main>
+
+<!-- ============ ROOM ============ -->
+<main class="screen" id="sc-room" hidden>
+  <div id="hud">
+    <div class="grow">
+      <div id="room-ch"></div>
+      <div id="room-name"></div>
+    </div>
+    <span class="stat">Evidence <b id="hud-clues">0</b></span>
+    <span class="stat">Hints <b id="hud-hints">0</b></span>
+    <span class="stat" id="hud-diff"></span>
+    <button class="sm" id="nb" type="button">Notebook</button>
+    <button class="sm" id="who" type="button">People</button>
+    <button class="sm" id="advice" type="button">Where next?</button>
+    <button class="sm" id="quit" type="button">Leave</button>
+  </div>
+  <div id="room-art"></div>
+  <p id="room-desc"></p>
+  <div id="tasks"></div>
+</main>
+
+<!-- ============ ACCUSATION ============ -->
+<main class="screen band" id="sc-accuse" hidden>
+  <div class="wrap">
+    <p class="chno">A quarter past three in the morning</p>
+    <h2>Name the murderer</h2>
+    <p class="prose">The snow has stopped. You have the hour, the method and the four days behind it. Say all three, and say them correctly — a jury will want every one.</p>
+    <div id="accuse-body"></div>
+    <button class="go big" id="accuse-go" type="button" disabled>Make the charge</button>
+  </div>
+</main>
+
+<!-- ============ END ============ -->
+<main class="screen band" id="sc-end" hidden>
+  <div class="endwrap">
+    <p class="chno">The case is closed</p>
+    <h2 id="end-title"></h2>
+    <div id="end-art"></div>
+    <div class="prose" id="end-text"></div>
+    <h4>Afterwards</h4>
+    <div class="prose" id="end-after"></div>
+    <p id="end-stats"></p>
+    <button class="go big" id="again" type="button">Play another night</button>
+  </div>
+</main>
+
+<!-- ============ MODAL ============ -->
+<div id="modal" hidden>
+  <div id="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div id="modal-head">
+      <h3 id="modal-title"></h3>
+      <button id="modal-close" type="button" aria-label="Close">×</button>
+    </div>
+    <div id="modal-body"></div>
+    <div id="modal-foot"></div>
+  </div>
+</div>
+
+<script src="art.js"></script>
+<script src="audio.js"></script>
+<script src="story.js"></script>
+<script src="puzzles.js"></script>
+<script src="engine.js"></script>
+<script src="game.js"></script>
+<script>{ document.getElementById('defs').innerHTML = Art.defs; }</script>
+</body>
+</html>
